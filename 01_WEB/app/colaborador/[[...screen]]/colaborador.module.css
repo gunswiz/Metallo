@@ -495,9 +495,9 @@
 @media(max-width:1000px){
   .redesign .topbar{padding:12px 18px;min-height:65px}
   .redesign .content{padding:25px 18px 104px}
-  .redesign .bottomNav{position:fixed;inset:auto 0 0;z-index:40;display:flex;justify-content:space-around;gap:4px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#071520;border-top:1px solid #20394b}
+  .redesign .bottomNav{--tab-padding-inline:8px;--tab-padding-top:8px;--tab-padding-bottom:max(8px,env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(var(--tab-count),minmax(0,1fr));gap:4px;padding:var(--tab-padding-top) var(--tab-padding-inline) var(--tab-padding-bottom);background:#071520;border-top:1px solid #20394b}
   .bottomNav a,.bottomNav button{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:6px 3px;border:0;border-radius:9px;background:transparent;color:#a0b4c3;font-size:13px;font-weight:500}
-  .bottomNav [aria-current=page]{color:#80c2ff;background:#168cff14}
+  .bottomNav [aria-current=page]{color:#80c2ff}
   .redesign .shellFootnote{padding-bottom:100px}
   .redesignShortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .redesignShortcuts a{font-size:14px;padding:16px 12px}

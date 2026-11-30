@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import { Home, CalendarDays, LockKeyhole, PackagePlus, Clock3, FileText, Download, PackageCheck, Toolbox, RotateCcw, UsersRound, HardHat, Megaphone, ClipboardList, GraduationCap, CircleUserRound, ShieldCheck, LogOut, X, ReceiptText, Stethoscope, CircleHelp, Menu, Truck } from "lucide-react";
 import { BrandLogo } from "@/02_COMPONENTES_VISUAIS/brand";
@@ -132,7 +132,11 @@ export function AtalhosColaborador({ current, demo, go, home = false, openMenu }
     { screen: "epis", label: "EPIs", icon: PackageCheck },
     { screen: "comunicados", label: "Avisos", icon: Megaphone },
   ];
-  return <nav className={home ? styles.redesignShortcuts : styles.bottomNav} aria-label={home ? "Acessos rápidos" : "Atalhos do funcionário"}>
+  const abaAtiva = items.findIndex(item => item.screen === current);
+  return <nav className={home ? styles.redesignShortcuts : `${styles.bottomNav} sliding-tabs`}
+    aria-label={home ? "Acessos rápidos" : "Atalhos do funcionário"}
+    data-pill-visible={home ? undefined : abaAtiva >= 0}
+    style={home ? undefined : { "--tab-index": Math.max(0, abaAtiva), "--tab-count": items.length + 1 } as CSSProperties}>
     {items.map(item => <Link key={item.screen} href={`/colaborador/${item.screen}`} aria-current={current === item.screen ? "page" : undefined}
       onClick={demo ? event => { event.preventDefault(); go(item.screen); } : undefined}><item.icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}
     {!home && <button type="button" onClick={openMenu} aria-label="Mais telas"><Menu size={22} aria-hidden="true"/><span>Mais</span></button>}

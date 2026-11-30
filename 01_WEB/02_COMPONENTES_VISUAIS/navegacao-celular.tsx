@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CirclePlus, Gauge, Inbox, Menu, X } from "lucide-react";
@@ -14,6 +14,10 @@ export function NavegacaoCelular({ profile, rodape }: { profile: SessionProfile;
   const pathname = usePathname();
   const [aberto, setAberto] = useState(false);
   const pedidos = GRUPOS_MENU.find(grupo => grupo.id === "pedidos")!.itens.some(item => ativo(pathname, item.href));
+  const inicio = ativo(pathname, "/dashboard");
+  const lancar = ativo(pathname, "/lancar");
+  const abaAtiva = [inicio, lancar, pedidos].findIndex(Boolean);
+  const posicao = aberto ? 3 : abaAtiva;
   useEffect(() => {
     if (!aberto) return;
     const previous = document.body.style.overflow;
@@ -26,9 +30,10 @@ export function NavegacaoCelular({ profile, rodape }: { profile: SessionProfile;
     <Link href={href} className={on ? "active" : undefined} aria-current={on ? "page" : undefined} onClick={() => setAberto(false)}>
       <Icon size={24} aria-hidden /><span>{label}</span></Link>;
   return <>
-    <nav className="bottom-nav" aria-label="Atalhos do celular">
-      {botao("/dashboard", "Início", Gauge, !aberto && ativo(pathname, "/dashboard"))}
-      {botao("/lancar", "Lançar", CirclePlus, !aberto && ativo(pathname, "/lancar"))}
+    <nav className="bottom-nav sliding-tabs" aria-label="Atalhos do celular"
+      data-pill-visible={posicao >= 0} style={{ "--tab-index": Math.max(0, posicao) } as CSSProperties}>
+      {botao("/dashboard", "Início", Gauge, !aberto && inicio)}
+      {botao("/lancar", "Lançar", CirclePlus, !aberto && lancar)}
       {botao("/pedidos-adm", "Pedidos", Inbox, !aberto && pedidos)}
       <button type="button" className={aberto ? "active" : undefined} aria-expanded={aberto} aria-controls="menu-celular"
         onClick={() => setAberto(value => !value)}>{aberto ? <X size={24} aria-hidden/> : <Menu size={24} aria-hidden/>}<span>Menu</span></button>
