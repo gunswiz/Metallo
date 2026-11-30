@@ -253,8 +253,7 @@ function FrotaDaConta({ acoes }: { acoes: Acoes }) {
   const filtrados = caminhoes.filter(v => normalizar(`${v.nome} ${v.placa}`).includes(normalizar(busca)) && (filtro === "todos" || (filtro === "comigo" ? v.minha_viagem !== null : v.situacao === "disponivel"))).sort((a, b) => Number(b.minha_viagem !== null) - Number(a.minha_viagem !== null));
   return <section className={`${styles.records} ${styles.frotaPainel}`} aria-labelledby="frota-title" aria-busy={carregando || enviando}>
     <input ref={cameraFoto} type="file" accept="image/*" capture="environment" hidden onChange={e => { if (veiculoAtual) void fotoEscolhida(e.target.files?.[0], veiculoAtual); }}/>
-    <div className={fleet.driverHeader}><Truck size={30} aria-hidden/><div><span className={fleet.eyebrow}>SUA JORNADA COM SEGURANÇA</span><h2 id="frota-title">Veículos</h2><p>{veiculoAtual ? `${veiculoAtual.nome} · ${veiculoAtual.placa}` : "Escolha o veículo. Confira os itens. Aguarde a confirmação para sair."}</p></div></div>
-    {modo.tipo === "lista" && <ol className={fleet.driverSteps} aria-label="Etapas de uso do veículo"><li><span>01</span>Escolher veículo</li><li><span>02</span>Fazer inspeção</li><li><span>03</span>Registrar viagem</li></ol>}
+    <h2 id="frota-title">{veiculoAtual ? `${veiculoAtual.nome} · ${veiculoAtual.placa}` : "Escolha o veículo"}</h2>
     {status && <p role="status" aria-live="polite" className={styles.pointState}>{status}</p>}
     {semSinal && <p className={styles.frotaAtencao} role="status">Consulta offline · a disponibilidade não está confirmada. Não saia sem confirmação do servidor.</p>}
     {modo.tipo === "lista" && fila.length > 0 && <div className={styles.frotaContexto} role="status"><strong>{fila.length === 1 ? "1 registro guardado" : `${fila.length} registros guardados`} no celular</strong>

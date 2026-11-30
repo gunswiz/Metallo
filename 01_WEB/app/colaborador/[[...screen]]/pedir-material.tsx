@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PackagePlus } from "lucide-react";
 import { lerQuantidade3t, STATUS_PEDIDO_3T, type Material3t, type MeuPedido3t } from "@/03_FUNCOES_E_LOGICA/Pedidos/pedido-material-3t";
 import styles from "./colaborador.module.css";
 
@@ -37,7 +36,7 @@ export function PedirMaterial({ acoes }: { acoes: Acoes }) {
     try { await ref.current.cancelar(id); setStatus("Pedido cancelado."); await carregar(); } catch { setStatus("Não foi possível cancelar."); }
   }
   return <section className={styles.records} aria-labelledby="pedir-material-title">
-    <div className={styles.recordsHeading}><PackagePlus size={25} aria-hidden/><div><h2 id="pedir-material-title">Pedir material</h2><p>Peça o que você vai usar na obra. O escritório responde aqui.</p></div></div>
+    <h2 id="pedir-material-title">Novo pedido</h2>
     <div className={styles.pedidoForm}>
       <label>Material<select value={item} onChange={e => setItem(e.target.value)}><option value="">Escolha…</option>
         {materiais.map(m => <option key={m.item_id} value={m.item_id}>{m.nome}{m.categoria ? ` (${m.categoria})` : ""}</option>)}</select></label>

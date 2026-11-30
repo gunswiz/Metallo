@@ -175,7 +175,8 @@
 [data-metallo-interface="industrial"] .industrial-locations h2 { font-family:inherit; }
 
 [data-metallo-interface="industrial"] :is(.sidebar,.mobile-sheet) { --text:#e4edf5; --muted:#a8bccd; --accent:#83bdf0; --accent-soft:#243f58; --line:#395063; --panel:#102335; --panel-2:#1c3448; color:var(--text); background:#102335; }
-[data-metallo-interface="industrial"] .sidebar .brand-logo { background:#fff; border-radius:5px; padding:4px; }
+[data-metallo-interface="industrial"] .sidebar .brand-logo,
+[data-metallo-interface="industrial"][data-metallo-theme="dark"] .brand-logo { background:#fff; border-radius:5px; padding:4px; }
 [data-metallo-interface="industrial"] .bottom-nav .active { color:var(--accent); }
 
 /* Texto semântico também nos módulos anteriores, nos dois temas. */
@@ -204,6 +205,26 @@
 
 .operation-toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px); padding: 14px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 6px 24px #0002; }
 .dashboard-details > summary { display: flex; justify-content: space-between; gap: 16px; }
+#manutencao .mais-filtros > summary {
+  color: var(--text);
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+#manutencao .mais-filtros > summary::after {
+  content: "";
+  flex: 0 0 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#manutencao .mais-filtros[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
 @media (max-width: 760px) {
   .operation-details .form-grid > button[type="submit"] { position: sticky; bottom: 84px; z-index: 2; }
   [data-metallo-interface="industrial"] .sub-nav { background: linear-gradient(to left, var(--panel) 0, transparent 20px); }

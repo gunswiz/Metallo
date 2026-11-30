@@ -205,13 +205,14 @@ it("bloqueia rota pessoal direta sem sessão", async () => {
 });
 
 it.each([
-  ["João Sintético", "João"],
-  ["Maria Sintética", "Maria"],
-])("mostra a Home mínima da conta %s sem dados de saúde ou de colegas", async (name, shortName) => {
+  ["João Sintético", "João", "assembler", "Montador"],
+  ["Maria Sintética", "Maria", "Inspetora", "Inspetora"],
+])("mostra a Home mínima da conta %s sem dados de saúde ou de colegas", async (name, shortName, profession, professionLabel) => {
   mocks.getUser.mockResolvedValue({ data: { user: { id: shortName } }, error: null });
-  mocks.rpc.mockResolvedValue({ data: [{ employee_id: shortName, full_name: name, profession: "Teste", team_name: "Equipe Teste" }], error: null });
+  mocks.rpc.mockResolvedValue({ data: [{ employee_id: shortName, full_name: name, profession, team_name: "Equipe Teste" }], error: null });
   render(<ColaboradorApp screen="inicio" anonKey="anon-local" />);
   expect(await screen.findByText(`Olá, ${shortName}`)).toBeInTheDocument();
+  expect(screen.getByText(`${professionLabel} · Equipe Teste`)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Registrar ponto" })).not.toBeInTheDocument();
   expect(screen.queryByRole("navigation", { name: "Atalhos de ponto" })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));

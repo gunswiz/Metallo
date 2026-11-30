@@ -8,6 +8,7 @@ import { BrandLogo } from "@/02_COMPONENTES_VISUAIS/brand";
 import { ArrowLeft, ArrowRight, CircleUserRound, Menu, ShieldCheck } from "lucide-react";
 import { useColaboradorSession, type PortalScreen } from "@/03_FUNCOES_E_LOGICA/Autenticacao/use-colaborador-session";
 import { setSharedDevice, useAparelhoCompartilhado } from "@/03_FUNCOES_E_LOGICA/Autenticacao/aparelho-compartilhado";
+import { nomeProfissao } from "@/03_FUNCOES_E_LOGICA/Cadastros/profissao";
 import { loginDeTeste } from "@/09_CONFIGURACOES/ambiente-teste-online";
 import { MeuPontoOnline } from "./meu-ponto-online";
 
@@ -92,7 +93,7 @@ export default function ColaboradorApp({ screen, anonKey, demo = false, online =
           {error && <div className={styles.error} role="alert">{error} <button onClick={() => void verify(current)}>Tentar novamente</button></div>}
           {offline && <p className={styles.offlineBanner} role="status">Sem internet agora. Confira os registros pendentes antes de sair do aplicativo.</p>}
           {current === "inicio" && <div className={styles.homeLayout}>
-            <div className={styles.homeGreeting}><p className={styles.eyebrow}>METALLO FUNCIONÁRIO</p><h1>Olá, {firstName(profile.full_name)}</h1><p>{profile.profession || "Seu espaço de trabalho"} · {profile.team_name?.trim() || "Sem equipe atribuída"}</p></div>
+            <div className={styles.homeGreeting}><p className={styles.eyebrow}>METALLO FUNCIONÁRIO</p><h1>Olá, {firstName(profile.full_name)}</h1><p>{nomeProfissao(profile.profession).trim() || "Seu espaço de trabalho"} · {profile.team_name?.trim() || "Sem equipe atribuída"}</p></div>
             {redesign && <AtalhosColaborador current={current} demo={demo} go={go} home/>}
             {online && !demo && !offline && <AvisosFuncionario key={`avisos-${profile.employee_id}`} acoes={avisos3u} compacto/>}
             <PendenciasColaborador key={`pending-${profile.employee_id}`} items={readPersonalItems3g} deliveries={demo ? undefined : readDeliveryGroups3d} communications={readCommunications3h} trainings={demo ? undefined : readTrainings5a}/>
