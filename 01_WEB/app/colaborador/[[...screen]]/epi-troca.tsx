@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { CheckCircle2, RotateCcw } from "lucide-react";
 import type { ExchangeCreateOutcome, ExchangeRequest } from "@/05_ACESSO_A_DADOS/Supabase/colaborador-local";
 import { TelaCheia } from "./tela-cheia";
+import { EtapasSolicitacao } from "@/02_COMPONENTES_VISUAIS/etapas-solicitacao";
 import styles from "./simples.module.css";
 
 // Marco 3J: pedir troca abre uma tela cheia no lugar (antes, o formulário aparecia no fim da página).
@@ -95,9 +96,10 @@ export function PedidosTroca({ requests, cancel, onChanged, all = false }: {
       <span className={styles.rowIcon}><RotateCcw aria-hidden="true" size={22}/></span>
       <div className={styles.rowText}><strong>{request.item_name}</strong>
         <small>{exchangeStatus[request.request_status]} · pedido em {day(request.requested_at)}</small>
+        <EtapasSolicitacao status={request.request_status}/>
         {request.public_decision && <small>Resposta da Gestão: {request.public_decision}</small>}
-        {all && request.timeline.length > 0 && <ol aria-label="Histórico do pedido" className={styles.small}>{request.timeline.map((event, index) =>
-          <li key={index}>{exchangeStatus[event.status as keyof typeof exchangeStatus] ?? event.status} · {day(event.at)}{event.message ? ` · ${event.message}` : ""}</li>)}</ol>}
+        {request.timeline.length > 0 && <details><summary>Ver histórico do pedido</summary><ol aria-label="Histórico do pedido" className={styles.small}>{request.timeline.map((event, index) =>
+          <li key={index}>{exchangeStatus[event.status as keyof typeof exchangeStatus] ?? event.status} · {day(event.at)}{event.message ? ` · ${event.message}` : ""}</li>)}</ol></details>}
         {asking === request.request_id && <div className={styles.bigActions}>
           <button type="button" className={styles.bigGo} disabled={busy} onClick={() => void cancelOwn(request.request_id)}>{busy ? "Cancelando…" : "Sim, cancelar o pedido"}</button>
           <button type="button" className={styles.bigSoft} disabled={busy} onClick={() => setAsking(null)}>Não</button></div>}

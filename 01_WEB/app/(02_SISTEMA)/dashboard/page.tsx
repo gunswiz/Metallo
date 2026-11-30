@@ -14,6 +14,7 @@ import { lerPedidosFuncionarios } from "@/05_ACESSO_A_DADOS/Repositorios/pedidos
 import { lerVisaoTreinamentos5a } from "@/05_ACESSO_A_DADOS/Supabase/treinamentos-5a";
 import { domingoEmFortaleza, horaFortaleza, lerEquipesSemConsumoHoje3p } from "@/05_ACESSO_A_DADOS/Supabase/avisos-3p";
 import { AvisosCelular } from "@/02_COMPONENTES_VISUAIS/avisos-celular";
+import { MapaLocais } from "@/02_COMPONENTES_VISUAIS/mapa-locais";
 import { lerVencimentosEpi5d } from "@/05_ACESSO_A_DADOS/Supabase/alertas-5c";
 import { lerAtencaoFrota10a } from "@/05_ACESSO_A_DADOS/Supabase/frota-10a";
 import { situacaoCa5d } from "@/03_FUNCOES_E_LOGICA/Equipamentos/validade-ca-5d";
@@ -82,12 +83,13 @@ export default async function DashboardPage() {
       <ListaPrioridades itens={prioridades}/>
 
       <section className="metric-grid dashboard-metrics" aria-label="Resumo da operação">
-        <MetricCard label="unidades de materiais" value={data.materialUnits} href="/materiais" icon={PackageOpen} />
+        <MetricCard label="materiais no catálogo" value={obra?.materials.length ?? "—"} href="/estoque?tipo=materiais" icon={PackageOpen} />
         <MetricCard label="equipamentos ativos" value={data.assets} href="/equipamentos" icon={Wrench} />
         <MetricCard label="equipes ativas" value={data.teams} href="/equipes" icon={Users} />
         {includeEpi && <MetricCard label="funcionários ativos" value={data.employees} href="/funcionarios" icon={UserRound} />}
 
       </section>
+      {obra && <MapaLocais data={obra} profile={profile}/>}
       <details className="panel dashboard-details" id="atividade"><summary>Atividade recente e outros indicadores<span>Consultar</span></summary>
       <section className="content-grid">
         <div className="panel">

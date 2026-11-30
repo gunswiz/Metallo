@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Boxes, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { can } from "@metallo/core";
 import type { SessionProfile } from "@metallo/types";
 import { recursosNovosLiberados } from "@/09_CONFIGURACOES/ambiente-teste-online";
-import { ativo, GRUPOS_MENU, type GrupoMenu, type ItemMenu } from "@/09_CONFIGURACOES/navegacao-gestao";
+import { ativo, GRUPOS_MENU, ROTAS_ADIADAS, type GrupoMenu, type ItemMenu } from "@/09_CONFIGURACOES/navegacao-gestao";
 
 import { ICONES } from "./icones-menu";
 export { ICONES };
 
 export function itemVisivel(profile: SessionProfile, item: ItemMenu) {
-  return can(profile, item.capability) && (!item.newFeature || recursosNovosLiberados(process.env.NEXT_PUBLIC_SUPABASE_URL));
+  return !ROTAS_ADIADAS.includes(item.href) && can(profile, item.capability) && (!item.newFeature || recursosNovosLiberados(process.env.NEXT_PUBLIC_SUPABASE_URL));
 }
 export function gruposVisiveis(profile: SessionProfile): GrupoMenu[] {
   return GRUPOS_MENU.map(grupo => ({ ...grupo, itens: grupo.itens.filter(item => itemVisivel(profile, item)) }))
@@ -28,6 +28,7 @@ function lerAbertos(): string[] {
   catch { return []; }
 }
 export function SidebarNav({ profile, onNavigate }: { profile: SessionProfile; onNavigate?: () => void }) {
+  const menuId = useId();
   const pathname = usePathname();
   const grupos = gruposVisiveis(profile);
   const atual = grupos.find(grupo => grupo.label && grupo.itens.some(item => ativo(pathname, item.href)))?.id;
@@ -47,9 +48,9 @@ export function SidebarNav({ profile, onNavigate }: { profile: SessionProfile; o
         const temAtual = grupo.id === atual;
         return <div className="sidebar-group" key={grupo.id}>
           {grupo.label && <button type="button" className={temAtual ? "sidebar-group-toggle current" : "sidebar-group-toggle"}
-            aria-expanded={aberto} aria-controls={`menu-${grupo.id}`} onClick={() => alternar(grupo.id)}>
+            aria-expanded={aberto} aria-controls={`${menuId}-${grupo.id}`} onClick={() => alternar(grupo.id)}>
             <GroupIcon size={19} aria-hidden /><span>{grupo.label}</span><ChevronDown size={17} aria-hidden className="sidebar-chevron"/></button>}
-          {aberto && <div className={grupo.label ? "sidebar-group-items" : "sidebar-group-top"} id={`menu-${grupo.id}`}>{grupo.itens.map(item => {
+          {aberto && <div className={grupo.label ? "sidebar-group-items" : "sidebar-group-top"} id={`${menuId}-${grupo.id}`}>{grupo.itens.map(item => {
             const on = ativo(pathname, item.href);
             const Icon = ICONES[item.icone] ?? Boxes;
             return <Link key={item.href} href={item.href} className={on ? "active" : undefined} aria-current={on ? "page" : undefined} onClick={onNavigate}>

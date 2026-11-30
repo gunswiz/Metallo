@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#071520",
-  colorScheme: "dark",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f3f5f7" }, { media: "(prefers-color-scheme: dark)", color: "#101922" }],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" data-metallo-redesign={redesignTesteLiberado(process.env) ? "teste" : undefined}>
+    <html lang="pt-BR" data-metallo-interface="industrial" data-metallo-theme="light" data-metallo-redesign={redesignTesteLiberado(process.env) ? "teste" : undefined}>
       {/* Marco 7A: completa funções que celular antigo não tem. Sem "defer" de propósito: precisa rodar antes dos módulos do app,
           que o servidor coloca antes deste ponto na página (arquivo pequeno, 3 kB, guardado no celular). */}
       {/* eslint-disable-next-line @next/next/no-sync-scripts */}

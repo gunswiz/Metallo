@@ -32,7 +32,7 @@ export function PainelFrota({ frota }: { frota: PainelGestao10a[] }) {
   const proximaAba = assuntoDoVeiculo(atual);
   const assunto = { manutencao: "Revisar manutenção", documentos: "Regularizar documentos", planos: "Consultar preventiva", checklists: "Conferir inspeções" };
   return <section className={styles.panel} aria-label="Veículos da frota">
-    <div className={styles.overview}><div><span className={styles.eyebrow}>CONTROLE OPERACIONAL</span><h2>Uma visão de toda a operação.</h2><p>Inspeção, viagem e manutenção conectadas ao histórico de cada veículo.</p></div>
+    <div className={styles.overview}>
       <dl className={styles.metrics}><div><dt>Veículos ativos</dt><dd>{ativos.length}</dd></div><div><dt>Em viagem</dt><dd>{ativos.filter(v => v.situacao === "em_uso").length}</dd></div><div data-alert={bloqueados > 0}><dt>Bloqueados / oficina</dt><dd>{bloqueados}</dd></div></dl></div>
     <div className="fleet-toolbar"><div><h2>Sua frota</h2><p>Bloqueios primeiro, depois vencimentos e demais pendências.</p></div>
       <label className="fleet-search"><Search size={18} aria-hidden/><input type="search" aria-label="Buscar veículo, placa ou motorista" placeholder="Nome, placa ou motorista" value={busca} onChange={e => setBusca(e.target.value)}/></label></div>

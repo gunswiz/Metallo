@@ -41,7 +41,7 @@ it("recursos novos (Pedidos dos funcionários, Comunicados) só aparecem fora da
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://producao.supabase.co");
   expect(gruposVisiveis(admin).flatMap(grupo => grupo.itens.map(item => item.href))).not.toContain("/pedidos");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", LAB_SUPABASE_URL);
-  expect(gruposVisiveis(admin).flatMap(grupo => grupo.itens.map(item => item.href))).toEqual(expect.arrayContaining(["/pedidos", "/comunicados"]));
+  expect(gruposVisiveis(admin).flatMap(grupo => grupo.itens.map(item => item.href))).toEqual(expect.arrayContaining(["/pedidos"]));
 });
 
 it("Lançar oferece só as ações permitidas", () => {
@@ -161,4 +161,18 @@ it("menu lateral: toque no nome do grupo abre e fecha; grupo da tela atual abre 
   expect(await screen.findByRole("link", { name: "Materiais" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Estoque" }));
   expect(screen.queryByRole("link", { name: "Materiais" })).not.toBeInTheDocument();
+});
+
+it.each(["/frota", "/frota/itens", "/frota/1"])("marca somente uma aba para %s", path => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", LAB_SUPABASE_URL);
+  nav.path = path;
+  render(<SubNav profile={admin} grupo="frota"/>);
+  const current = screen.getAllByRole("link").filter(link => link.getAttribute("aria-current") === "page");
+  expect(current).toHaveLength(1);
+  expect(current[0]).toHaveAttribute("href", path === "/frota/itens" ? path : "/frota");
+});
+it("mantém módulos adiados fora da navegação de janeiro", () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", LAB_SUPABASE_URL);
+  const links = gruposVisiveis(admin).flatMap(group => group.itens.map(item => item.href));
+  for (const href of ["/comunicados", "/ponto-laboratorio", "/contracheques"]) expect(links).not.toContain(href);
 });

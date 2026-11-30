@@ -5,7 +5,11 @@ import { MeuPontoOnline } from "@/app/colaborador/[[...screen]]/meu-ponto-online
 import { onlinePointRequest, pointReceipt } from "@/05_ACESSO_A_DADOS/Ponto/ponto-online";
 import { acquireEventLocation } from "@/03_FUNCOES_E_LOGICA/Ponto/geolocalizacao-evento";
 import { marcacaoEmAndamento } from "@/03_FUNCOES_E_LOGICA/Ponto/marcacao-em-andamento";
-import { referenceTime, pointDate, pointTime } from "@/03_FUNCOES_E_LOGICA/Ponto/relogio-referencia";
+import { referenceTime, pointDate, pointTime, pointLongDate } from "@/03_FUNCOES_E_LOGICA/Ponto/relogio-referencia";
+it("mantém preposições e mês em minúsculas e considera a data de Fortaleza", () => {
+  expect(pointLongDate("2026-11-30T01:00:00Z")).toBe("Domingo, 29 de novembro de 2026");
+  expect(pointLongDate(null)).toBe("Aguardando a data do servidor…");
+});
 vi.mock("@/05_ACESSO_A_DADOS/Ponto/ponto-online", async original => ({ ...await original<typeof import("@/05_ACESSO_A_DADOS/Ponto/ponto-online")>(), onlinePointRequest: vi.fn() }));
 const request = vi.mocked(onlinePointRequest), getToken = vi.fn(async () => "JWT-SINTETICO"), gps = vi.fn();
 const event = { event_id: "00000000-0000-4000-8000-000000000001", synthetic_reference: "LAB-4A-1", marking_at: "2026-10-01T12:00:00.000Z", recorded_at: "2026-10-01T12:00:08.000Z", timezone: "America/Fortaleza" as const, collector: "BROWSER" as const, online: true as const, location_status: "DENIED" as const, accuracy_meters: null };

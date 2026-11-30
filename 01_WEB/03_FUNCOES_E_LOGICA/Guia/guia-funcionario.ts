@@ -7,7 +7,7 @@ export type Figura = "entrar" | "botao-ponto" | "permitir" | "ponto-registrado" 
 export type PassoGuia = { texto: string; figura?: Figura };
 export type TopicoGuia = { id: string; titulo: string; resumo: string; passos: PassoGuia[]; dicas?: string[] };
 
-export const GUIA_FUNCIONARIO: TopicoGuia[] = [
+export const GUIA_COMPLETO_FUNCIONARIO: TopicoGuia[] = [
   { id: "ponto", titulo: "Bater o ponto", resumo: "Leva menos de 1 minuto. Faça na chegada, na saída para o almoço, na volta do almoço e na saída.",
     passos: [
       { texto: "Abra o app Metallo e entre com o seu **usuário** e a sua **senha**. Depois toque em **Entrar**.", figura: "entrar" },
@@ -37,6 +37,26 @@ export const GUIA_FUNCIONARIO: TopicoGuia[] = [
       { texto: "Toque em **Adicionar à tela inicial** (ou **Instalar app**) e confirme." },
       { texto: "Pronto: o ícone do Metallo fica junto dos outros aplicativos." },
     ] },
+];
+
+// Conteúdo visível no lançamento de janeiro; os módulos adiados conservam seu guia.
+export const GUIA_FUNCIONARIO: TopicoGuia[] = [
+  { id: "epis", titulo: "Receber e conferir EPI", resumo: "Confira os itens entregues antes de confirmar o recebimento.", passos: [
+    { texto: "Entre no app com seu **usuário** e sua **senha**.", figura: "entrar" },
+    { texto: "Abra **Meus EPIs** e confira a entrega pendente: itens, quantidades e tamanhos." },
+    { texto: "Confirme somente o que recebeu. Se houver diferença, informe na própria entrega para a Gestão conferir." },
+    { texto: "Quando solicitado, confirme com sua senha ou com a digital já cadastrada. Não compartilhe sua senha." },
+  ] },
+  { id: "frota", titulo: "Consultar veículos", resumo: "Consulte a situação do veículo e preencha os registros disponíveis para você.", passos: [
+    { texto: "Abra **Veículos** e selecione o veículo que vai utilizar." },
+    { texto: "Preencha o checklist conforme a condição real. Informe problemas e inclua as fotos solicitadas." },
+    { texto: "Confira o resultado do envio. Um veículo bloqueado precisa de análise da Gestão; um checklist não autoriza dirigir." },
+  ] },
+  { id: "material", titulo: "Pedir material", resumo: "Envie sua necessidade para a Gestão e acompanhe o pedido.", passos: [
+    { texto: "Abra **Pedir material**. Escolha o material e informe a quantidade necessária." },
+    { texto: "Confira os dados antes de enviar. Depois acompanhe a situação do pedido na mesma tela." },
+  ] },
+  ...GUIA_COMPLETO_FUNCIONARIO.filter(topico => topico.id === "tela-inicio"),
 ];
 
 /** Texto corrido para o celular ler em voz alta (sem os asteriscos). */

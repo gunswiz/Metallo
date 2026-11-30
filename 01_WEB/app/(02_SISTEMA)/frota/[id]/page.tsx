@@ -5,7 +5,6 @@ import { definirCategoriaVeiculo10h } from "@/app/actions/frota-10a";
 import { notFound } from "next/navigation";
 import { can } from "@metallo/core";
 import { PageHeader } from "@/02_COMPONENTES_VISUAIS/page-header";
-import { SubNav } from "@/02_COMPONENTES_VISUAIS/sidebar-nav";
 import { OperationForm } from "@/02_COMPONENTES_VISUAIS/formulario-operacao";
 import { requireCapability } from "@/03_FUNCOES_E_LOGICA/Autenticacao/session";
 import { ROTULO_DOCUMENTO_10A, ROTULO_RESULTADO_10A, ROTULO_SITUACAO_FROTA_10A, ROTULO_STATUS_MANUTENCAO_10A } from "@/03_FUNCOES_E_LOGICA/Frota/contrato-10a";
@@ -70,7 +69,6 @@ export default async function FichaFrotaPage({ params, searchParams }: { params:
   return <>
     <PageHeader eyebrow="FROTA" title={`${v.nome} · ${v.placa}`} description={`${v.modelo ?? "Modelo não informado"}${v.ano ? ` · ${v.ano}` : ""} · ${v.km_atual.toLocaleString("pt-BR")} km`}
       actions={<Link className="button ghost" href="/frota">← Todos os veículos</Link>}/>
-    <SubNav profile={profile} grupo="frota"/>
     {query.ok && <div className="alert success" role="status">Salvo.</div>}
     <div className="fleet-detail-status"><span className={`status-badge ${v.ativo ? tom : ""}`}>{v.ativo ? ROTULO_SITUACAO_FROTA_10A[v.situacao] : "Desativado"}</span><span>{abertas.length} manutenções abertas</span><span>{ficha.documentos.length} documentos cadastrados</span></div>
     <nav className="fleet-tabs" aria-label="Assuntos do veículo">{abas.map(a => <Link key={a.id} href={`/frota/${v.id}?aba=${a.id}`} aria-current={aba === a.id ? "page" : undefined}>{a.nome}</Link>)}</nav>

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import type { SessionProfile } from "@metallo/types";
 import type { SiteSnapshot } from "@/03_FUNCOES_E_LOGICA/operacoesObra";
 import type { SubmitOperation } from "../formulario-obra";
@@ -53,6 +54,7 @@ export function CadastroObras({
               submit={submit}
             />
             <p>Estoque: {teamName(w.stock_team_id)}</p>
+            <Link className="button secondary" href={`/estoque?local=${encodeURIComponent(w.stock_team_id)}`}>Explorar almoxarifado</Link>
             <p>
               Equipes:{" "}
               {data.teams

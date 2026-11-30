@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Json, SessionProfile } from "@metallo/types";
 import { can, formatDateTime } from "@metallo/core";
 import { createClient } from "@/05_ACESSO_A_DADOS/Supabase/client";
@@ -50,7 +50,7 @@ export function SiteOperations({
   initial,
   profile,
   initialSection = "stock",
-  mode = "all", initialItem, initialAsset, initialEmployee, initialType,
+  mode = "all", initialItem, initialAsset, initialEmployee, initialType, initialLocal,
 }: {
   initial: SiteSnapshot;
   profile: SessionProfile;
@@ -58,11 +58,16 @@ export function SiteOperations({
   // Marco 3K: cada parte de "Obras e pedidos" virou uma tela própria (modos abaixo); "all" fica por compatibilidade.
   mode?: "all" | "movement" | "delivery" | "batch" | "receiving" | "stock" | "orders" | "new-order" | "rentals" | "people" | "works"
     | "consumption" | "material" | "equipment" | "epi-transfer";
-  initialItem?: string; initialAsset?: string; initialEmployee?: string; initialType?: string;
+  initialLocal?: string; initialItem?: string; initialAsset?: string; initialEmployee?: string; initialType?: string;
 }) {
   const [data, setData] = useState(initial);
   const [section, setSection] = useState(initialSection);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (message !== "Lançamento confirmado no Metallo.") return;
+    const timeout = window.setTimeout(() => setMessage(""), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
   const queue = useMemo(() => createOperationQueue(profile.id), [profile.id]);
   const queueState = useSyncExternalStore(
     queue.subscribe,
@@ -188,7 +193,7 @@ export function SiteOperations({
         </p>
       )}
       {message && (
-        <p className="alert" role="status">
+        <p className={message === "Lançamento confirmado no Metallo." ? "operation-toast" : "alert"} role="status" aria-live="polite">
           {message}
         </p>
       )}
@@ -249,7 +254,7 @@ export function SiteOperations({
       {mode === "batch" && can(profile,"epi:write") && <IntegratedBatchDelivery data={data} profile={profile} submit={submit} initialEmployee={initialEmployee}/>}
       {mode === "delivery" && can(profile,"epi:write") && <IntegratedDelivery data={data} profile={profile} submit={submit} initialEmployee={initialEmployee} initialItem={initialItem}/>}
       {mode === "receiving" && <ReceivingForm data={data} profile={profile} submit={submit} initialItem={initialItem}/>}
-      {mode === "stock" && <EstoqueLista data={data} profile={profile}/>}
+      {mode === "stock" && <EstoqueLista data={data} profile={profile} initialLocal={initialLocal}/>}
       {mode === "orders" && <PedidosObra data={data} profile={profile} submit={submit} showForm={false}/>}
       {mode === "new-order" && (can(profile, "requests:write") ? <SiteOrderForm data={data} teams={siteFields(data, profile).allowedTeams} submit={submit}
         canPurchase={can(profile, "requests:write")} canRent={can(profile, "rentals:write")}/> : <p className="muted">Seu acesso não permite fazer pedidos à ADM.</p>)}

@@ -43,7 +43,11 @@ it('duplo envio não duplica lançamento e falha de resposta mantém o mesmo ide
  fireEvent.change(screen.getByLabelText('Equipe que consumiu'),{target:{value:'team'}});
  fireEvent.change(screen.getByLabelText('Material'),{target:{value:'material'}});
  fireEvent.change(screen.getByLabelText('Quantidade (un)'),{target:{value:'2'}});
- const form=screen.getByRole('button',{name:'Registrar',hidden:true}).closest('form')!;
+ const form=screen.getByRole('button',{name:'Revisar movimentação',hidden:true}).closest('form')!;
+ fireEvent.submit(form);
+ expect(sent).toHaveLength(0);
+ expect(screen.getByRole('heading',{name:'Confira antes de confirmar',hidden:true})).toBeInTheDocument();
+ expect(screen.getByText('Saldo consultado')).toBeInTheDocument();
  fireEvent.submit(form);fireEvent.submit(form);
  await waitFor(()=>expect(sent).toHaveLength(1));release();
  await screen.findByText(/1 lançamento\(s\) aguardando confirmação/);

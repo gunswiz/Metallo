@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EtapasSolicitacao } from "@/02_COMPONENTES_VISUAIS/etapas-solicitacao";
 import { z } from "zod";
 import { can, formatDateTime } from "@metallo/core";
 import { PageHeader } from "@/02_COMPONENTES_VISUAIS/page-header";
@@ -51,6 +52,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Sea
             <span>{exchange.ca_number ? `CA ${exchange.ca_number} · ` : ""}{exchange.reason} · {formatDateTime(exchange.requested_at)}</span>
             {exchange.note && <span>Observação do funcionário: {exchange.note}</span>}
             <span>Estado: {exchange.request_status === "APROVADA" ? "Aguardando entrega" : exchange.request_status}</span>
+            <EtapasSolicitacao status={exchange.request_status}/>
             {exchange.public_decision && <span>Mensagem ao funcionário: {exchange.public_decision}</span>}
             {exchange.internal_note && <span>Nota interna da Gestão: {exchange.internal_note}</span>}
             <span>Histórico: {exchange.timeline.map(event => `${event.status} (${formatDateTime(event.at)})`).join(" → ")}</span>

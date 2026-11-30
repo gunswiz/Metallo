@@ -49,13 +49,13 @@ it("agrupa a navegação no drawer sem duplicar barra inferior", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Abrir menu" }));
   const navigation = screen.getByRole("navigation", { name: "Navegação principal" });
   expect(within(navigation).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual([
-    "/colaborador/inicio", "/colaborador/ajuda", "/colaborador/ponto", "/colaborador/registros", "/colaborador/espelho", "/colaborador/comprovantes",
+    "/colaborador/inicio", "/colaborador/ajuda",
     "/colaborador/epis", "/colaborador/itens", "/colaborador/epis#epi-troca-heading", "/colaborador/treinamentos",
-    "/colaborador/equipe", "/colaborador/obra", "/colaborador/comunicados", "/colaborador/frota",
-    "/colaborador/epis#epi-solicitacoes", "/colaborador/material", "/colaborador/contracheques", "/colaborador/atestado", "/colaborador/perfil", "/colaborador/perfil#perfil-seguranca", "/colaborador/privacidade",
+    "/colaborador/equipe", "/colaborador/obra", "/colaborador/frota",
+    "/colaborador/epis#epi-solicitacoes", "/colaborador/material", "/colaborador/perfil", "/colaborador/perfil#perfil-seguranca", "/colaborador/privacidade",
   ]);
   expect(screen.getAllByRole("navigation", { name: "Navegação principal" })).toHaveLength(1);
-  for (const group of ["Ajuda", "Meu Ponto", "EPI e Itens", "Trabalho", "Solicitações", "Documentos", "Minha Conta"]) expect(within(navigation).getByRole("region", { name: group })).toBeInTheDocument();
+  for (const group of ["Ajuda", "EPI e Itens", "Trabalho", "Solicitações", "Minha Conta"]) expect(within(navigation).getByRole("region", { name: group })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Fechar menu" }));
   expect(screen.queryByRole("navigation", { name: "Navegação principal" })).not.toBeInTheDocument();
 });
@@ -212,14 +212,14 @@ it.each([
   mocks.rpc.mockResolvedValue({ data: [{ employee_id: shortName, full_name: name, profession: "Teste", team_name: "Equipe Teste" }], error: null });
   render(<ColaboradorApp screen="inicio" anonKey="anon-local" />);
   expect(await screen.findByText(`Olá, ${shortName}`)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Registrar ponto" })).toBeInTheDocument();
-  expect(within(screen.getByRole("navigation", { name: "Atalhos de ponto" })).getAllByRole("link")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "Registrar ponto" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("navigation", { name: "Atalhos de ponto" })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
   expect(screen.getByText(name)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Minha obra" })).toHaveAttribute("href", "/colaborador/obra");
   expect(screen.getByText("AMBIENTE DE TESTE")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Registrar ponto" })).toHaveAttribute("href", "/colaborador/ponto");
-  expect(screen.getAllByText(/SIMULAÇÃO SEM VALOR OFICIAL/).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("link", { name: "Registrar ponto" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Meus EPIs" })).toHaveAttribute("href", "/colaborador/epis");
   expect(screen.queryByText(/ASO|CPF|inventário/i)).not.toBeInTheDocument();
   expect(screen.queryByText(shortName === "João" ? /Maria Sintética/ : /João Sintético/)).not.toBeInTheDocument();
   expect(mocks.rpc).toHaveBeenCalledWith("my_employee_profile");

@@ -65,7 +65,8 @@ it("pedido aberto aparece com estado simples; cancelar pede confirmação e só 
   const cancel = vi.fn(async () => {});
   const onChanged = vi.fn();
   render(<PedidosTroca requests={[request]} cancel={cancel} onChanged={onChanged}/>);
-  expect(screen.getByText(/Enviado · aguardando a Gestão/)).toBeInTheDocument();
+  expect(screen.getByText(/Enviado · aguardando a Gestão · pedido em/)).toBeVisible();
+  expect(screen.getByRole("list", { name: "Etapas da solicitação" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Cancelar pedido" }));
   expect(cancel).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Sim, cancelar o pedido" }));

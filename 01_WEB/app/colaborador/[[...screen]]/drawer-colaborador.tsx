@@ -9,6 +9,7 @@ import type { PersonalProfile } from "@/05_ACESSO_A_DADOS/Supabase/colaborador-l
 import styles from "./colaborador.module.css";
 
 type Item = { screen: PortalScreen; label: string; icon: typeof Home; hash?: string; note?: string };
+export const TELAS_ADIADAS = ["ponto", "registros", "espelho", "comprovantes", "comunicados", "contracheques", "atestado"];
 const groups: { label: string; items: Item[] }[] = [
   { label: "Ajuda", items: [{ screen: "ajuda", label: "Como usar o app", icon: CircleHelp }] },
   { label: "Meu Ponto", items: [
@@ -96,7 +97,7 @@ export function DrawerColaborador({ open, onClose, trigger, profile, current, bu
     <div className={styles.drawerIdentity}><strong>{profile.full_name}</strong><span>Funcionário</span><small>{profile.team_name?.trim() || "Sem equipe atribuída"}</small></div>
     <nav aria-label="Navegação principal">
       {itemLink({ screen: "inicio", label: "Início", icon: Home })}
-      {groups.map(group => <section key={group.label} aria-label={group.label} className={styles.drawerGroup}><h2>{group.label}</h2>{group.items.filter(item => !demo || !["ponto", "registros", "espelho", "comprovantes", "material", "contracheques", "atestado", "frota"].includes(item.screen)).map(itemLink)}</section>)}
+      {groups.map(group => ({ ...group, items: group.items.filter(item => !TELAS_ADIADAS.includes(item.screen)) })).filter(group => group.items.length).map(group => <section key={group.label} aria-label={group.label} className={styles.drawerGroup}><h2>{group.label}</h2>{group.items.filter(item => !demo || !["ponto", "registros", "espelho", "comprovantes", "material", "contracheques", "atestado", "frota"].includes(item.screen)).map(itemLink)}</section>)}
     </nav>
     <button type="button" className={styles.drawerExit} disabled={busy} onClick={() => { onClose(); void logout(); }}><LogOut size={20} aria-hidden="true"/>Sair</button>
     <small className={styles.drawerDisclaimer}>SIMULAÇÃO SEM VALOR OFICIAL</small>
@@ -125,18 +126,19 @@ export function AtalhosColaborador({ current, demo, go, home = false, openMenu }
     { screen: "epis", label: "Meus EPIs", icon: PackageCheck },
     { screen: "itens", label: "Meus itens", icon: Toolbox },
     { screen: "obra", label: "Minha obra", icon: HardHat },
-    { screen: "comunicados", label: "Comunicados", icon: Megaphone },
+    { screen: "material", label: "Pedir material", icon: PackagePlus },
+    { screen: "frota", label: "Veículos", icon: Truck },
   ] : [
     { screen: "inicio", label: "Início", icon: Home },
-    ...(!demo ? [{ screen: "ponto" as const, label: "Ponto", icon: Clock3 }] : []),
+    { screen: "frota", label: "Veículos", icon: Truck },
     { screen: "epis", label: "EPIs", icon: PackageCheck },
-    { screen: "comunicados", label: "Avisos", icon: Megaphone },
+    { screen: "material", label: "Material", icon: PackagePlus },
   ];
   const abaAtiva = items.findIndex(item => item.screen === current);
   return <nav className={home ? styles.redesignShortcuts : `${styles.bottomNav} sliding-tabs`}
     aria-label={home ? "Acessos rápidos" : "Atalhos do funcionário"}
     data-pill-visible={home ? undefined : abaAtiva >= 0}
-    style={home ? undefined : { "--tab-index": Math.max(0, abaAtiva), "--tab-count": items.length + 1 } as CSSProperties}>
+    style={home ? undefined : { "--tab-index": Math.max(0, abaAtiva) } as CSSProperties}>
     {items.map(item => <Link key={item.screen} href={`/colaborador/${item.screen}`} aria-current={current === item.screen ? "page" : undefined}
       onClick={demo ? event => { event.preventDefault(); go(item.screen); } : undefined}><item.icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}
     {!home && <button type="button" onClick={openMenu} aria-label="Mais telas"><Menu size={22} aria-hidden="true"/><span>Mais</span></button>}

@@ -280,9 +280,14 @@ export class MetalloRepository {
     };
   }
 
-  async listEmployees(input: PageInput): Promise<PageResult<EmployeeWithTeam>> {
+  async listEmployees(input: PageInput & { semEquipe?: boolean }): Promise<PageResult<EmployeeWithTeam>> {
     const { from, to } = range(input);
     let query = this.client.from("epi_employees").select("*,teams(id,name)", { count: "exact" }).eq("active", true).order("full_name").range(from, to);
+    if (input.semEquipe) {
+      const snapshot = await this.siteSnapshot();
+      const ids = snapshot.employees.filter(employee => employee.team_id === null).map(employee => employee.id);
+      query = query.in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    }
     const term = safeTerm(input.q);
     if (term) query = query.or(`full_name.ilike.%${term}%,registration_code.ilike.%${term}%,profession.ilike.%${term}%`);
     const { data, count, error } = await query;

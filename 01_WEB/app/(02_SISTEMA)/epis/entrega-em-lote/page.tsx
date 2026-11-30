@@ -30,7 +30,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{employe
  try { loaded=await load(); }
  catch(error){
    unstable_rethrow(error);
-   return <><PageHeader eyebrow="ENTREGA INDIVIDUAL" title="Nova entrega de EPI" description="Consulte os registros antes de continuar a preparação ou entrega."/>
+   return <><PageHeader eyebrow="ENTREGA DE EPI" title="Nova entrega de EPI" description="Consulte os registros antes de continuar a preparação ou entrega."/>
      <section className="panel"><ErrorPanel title="Não foi possível conferir os dados de EPI" message="A consulta falhou ou retornou dados que o sistema não conseguiu validar. Tente carregar novamente. Se você acabou de enviar uma operação, confira o histórico antes de repeti-la."/>
        <div className="panel-body"><a className="button secondary" href={selectedHref}>Tentar carregar novamente</a><p>A seleção de funcionário e de troca foi mantida no endereço. Nenhum novo registro foi enviado por esta consulta.</p></div>
      </section></>;
@@ -40,14 +40,14 @@ export default async function Page({searchParams}:{searchParams:Promise<{employe
  const employee=choices?.employees.find(entry=>entry.id===employeeId);
  const items=new Map(choices?.items.filter(entry=>entry.item_kind==="epi").map(entry=>[entry.id,entry])??[]);
  const batches=(choices?.batches??[]).filter(batch=>items.has(batch.item_id)).map(batch=>({id:batch.id,item_id:batch.item_id,name:items.get(batch.item_id)!.name,unit:items.get(batch.item_id)!.unit,quantity:batch.quantity,variant:batch.variant,ca_number:batch.ca_number}));
- return <><PageHeader eyebrow="ENTREGA INDIVIDUAL" title={local?"Nova entrega de EPI":"Entregar vários itens"} description={local?"Revise o kit, prepare os itens e registre a entrega física em etapas separadas.":"Monte a lista com lotes, C.A. e local; confirme todos os itens juntos."}/>
-  {local&&choices&&flow&&<section className="panel" aria-labelledby="epi-3d-heading"><header className="panel-header"><div><h2 id="epi-3d-heading">Preparação e entrega de EPI · laboratório</h2><p>Kit sugerido, preparação e entrega são etapas separadas. SIMULAÇÃO SEM VALOR OFICIAL.</p></div></header>
+ return <><PageHeader eyebrow="ENTREGA DE EPI" title={local?"Nova entrega de EPI":"Entregar vários itens"} description={local?"Revise o kit, prepare os itens e registre a entrega física em etapas separadas.":"Monte a lista com lotes, C.A. e local; confirme todos os itens juntos."}/>
+  {local&&choices&&flow&&<section className="panel" aria-labelledby="epi-3d-heading"><header className="panel-header"><div><h2 id="epi-3d-heading">Preparação e entrega de EPI</h2><p>Kit sugerido, preparação e entrega são etapas separadas. SIMULAÇÃO SEM VALOR OFICIAL.</p></div></header>
     {(query.prepared||query.delivered||query.feedback)&&<div className="alert" role="status">Consulta atualizada. Confira a situação de cada kit e entrega abaixo.</div>}
     <div className="panel-body"><form method="get" className="form-grid"><label className="full">Funcionário para preparar kit<select name="employee" defaultValue={employeeId}><option value="">Selecione</option>{choices.employees.map(entry=><option key={entry.id} value={entry.id}>{entry.full_name}</option>)}</select></label><div className="form-actions"><button className="button secondary" type="submit">Consultar kit sugerido</button></div></form></div>
     {employee&&<EpiPreparacao3d actorId={profile.id} employeeId={employee.id} employeeName={employee.full_name} batches={batches} suggestion={suggestion}
       approved={flow.approved.filter(request=>request.employee_id===employee.id)} key={`${employee.id}:${query.exchange ?? ""}`} initialExchangeId={query.exchange} keyId={randomUUID()}/>}
     <div className="panel-body" id="kits-preparados"><h3>Kits preparados</h3><p>O kit abaixo está separado. Ele ainda não comprova entrega física nem aparece como entrega ao funcionário.</p>
-      {flow.prepared.length===0?<p>Nenhum kit preparado no laboratório.</p>:<div className="list">{flow.prepared.map(prep=><article className="list-row" key={prep.preparation_id}>
+      {flow.prepared.length===0?<p>Nenhum kit preparado.</p>:<div className="list">{flow.prepared.map(prep=><article className="list-row" key={prep.preparation_id}>
         <div className="list-row-main"><strong>{prep.employee_name}</strong><span>Preparado em {new Date(prep.prepared_at).toLocaleString("pt-BR",{timeZone:"America/Fortaleza"})}</span>
           <span>{prep.lines.map(line=>`${line.item_name} · ${line.quantity} ${line.unit}${line.variant?` · ${line.variant}`:""}`).join("; ")}</span>
           {prep.exchange_request_id&&<span>Vinculado à solicitação de troca {prep.exchange_request_id.slice(0,8)}</span>}

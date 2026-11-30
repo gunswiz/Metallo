@@ -119,6 +119,23 @@ export const siteSnapshotSchema = z.object({
   ),
 });
 export type SiteSnapshot = z.infer<typeof siteSnapshotSchema>;
+/** Locais da consulta já autorizada; nunca acrescenta dados nem amplia o escopo da sessão. */
+export function locaisDoEstoque(data: SiteSnapshot) {
+  const ids = new Set([
+    ...data.teams.filter(team => team.central).map(team => team.id),
+    ...data.works.map(work => work.stock_team_id),
+    ...data.materials.flatMap(item => item.stock.map(stock => stock.team_id)),
+  ]);
+  const locais = [...ids].map(id => {
+    const work = data.works.find(entry => entry.stock_team_id === id);
+    const team = data.teams.find(entry => entry.id === id);
+    return { id, nome: work?.name ?? team?.name ?? "Local sem identificação", obraId: work?.id ?? null, central: Boolean(team?.central) };
+  });
+  if (data.batches.some(batch => batch.worksite_id === null) && !locais.some(local => local.central)) {
+    locais.push({ id: "central", nome: "Central de EPIs", obraId: null, central: true });
+  }
+  return locais.sort((a, b) => Number(b.central) - Number(a.central) || a.nome.localeCompare(b.nome, "pt-BR"));
+}
 export const orderStatusLabels: Record<string, string> = {
   submitted: "Enviado à ADM",
   awaiting_owner: "Aguardando o patrão",

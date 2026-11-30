@@ -21,10 +21,10 @@ export function PendenciasColaborador({ items, deliveries, communications, train
   const sources = useRef({ items, deliveries, communications, trainings });
   useEffect(() => { sources.current = { items, deliveries, communications, trainings }; }, [items, deliveries, communications, trainings]);
   const read = useCallback(async () => {
-    const results = await Promise.allSettled([sources.current.items(), sources.current.deliveries?.() ?? Promise.resolve([]), sources.current.communications(true, 0),
+    const results = await Promise.allSettled([sources.current.items(), sources.current.deliveries?.() ?? Promise.resolve([]),
       sources.current.trainings?.() ?? Promise.resolve(null)]);
     const pending: { href: string; label: string }[] = [];
-    const personalItems = results[0], epiGroups = results[1], notices = results[2];
+    const personalItems = results[0], epiGroups = results[1];
     if (personalItems.status === "fulfilled") {
       const count = personalItems.value.filter(item => item.status === "AGUARDANDO_CONFIRMACAO").length;
       if (count) pending.push({ href: "/colaborador/itens", label: `${count} ${count === 1 ? "item pessoal aguardando confirmação" : "itens pessoais aguardando confirmação"}` });
@@ -33,11 +33,7 @@ export function PendenciasColaborador({ items, deliveries, communications, train
       const count = epiGroups.value.filter(group => group.feedback_status === null).length;
       if (count) pending.push({ href: "/colaborador/epis", label: `${count} ${count === 1 ? "entrega de EPI aguardando confirmação" : "entregas de EPI aguardando confirmação"}` });
     }
-    if (notices.status === "fulfilled" && notices.value.length) {
-      const count = notices.value.length;
-      pending.push({ href: "/colaborador/comunicados", label: `${count}${count === 20 ? "+" : ""} ${count === 1 ? "comunicado não lido" : "comunicados não lidos"}` });
-    }
-    const ficha = results[3];
+    const ficha = results[2];
     if (ficha.status === "fulfilled" && ficha.value && ficha.value.situacao !== "EM_DIA") {
       // Na tela inicial, sem detalhe de saúde: só o aviso e o caminho.
       const label = { VENCIDO: "Exame ou treinamento vencido. Procure a segurança do trabalho.",

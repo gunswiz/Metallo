@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CirclePlus, Gauge, Inbox, Menu, X } from "lucide-react";
@@ -13,6 +13,8 @@ import { SidebarNav } from "./sidebar-nav";
 export function NavegacaoCelular({ profile, rodape }: { profile: SessionProfile; rodape: ReactNode }) {
   const pathname = usePathname();
   const [aberto, setAberto] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const pedidos = GRUPOS_MENU.find(grupo => grupo.id === "pedidos")!.itens.some(item => ativo(pathname, item.href));
   const inicio = ativo(pathname, "/dashboard");
   const lancar = ativo(pathname, "/lancar");
@@ -22,9 +24,10 @@ export function NavegacaoCelular({ profile, rodape }: { profile: SessionProfile;
     if (!aberto) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape") setAberto(false); };
-    window.addEventListener("keydown", key);
-    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", key); };
+    const element = dialog.current;
+    const returnTarget = trigger.current;
+    element?.showModal();
+    return () => { element?.close(); document.body.style.overflow = previous; returnTarget?.focus(); };
   }, [aberto]);
   const botao = (href: string, label: string, Icon: typeof Gauge, on: boolean) =>
     <Link href={href} className={on ? "active" : undefined} aria-current={on ? "page" : undefined} onClick={() => setAberto(false)}>
@@ -35,12 +38,14 @@ export function NavegacaoCelular({ profile, rodape }: { profile: SessionProfile;
       {botao("/dashboard", "Início", Gauge, !aberto && inicio)}
       {botao("/lancar", "Lançar", CirclePlus, !aberto && lancar)}
       {botao("/pedidos-adm", "Pedidos", Inbox, !aberto && pedidos)}
-      <button type="button" className={aberto ? "active" : undefined} aria-expanded={aberto} aria-controls="menu-celular"
+      <button ref={trigger} type="button" className={aberto ? "active" : undefined} aria-expanded={aberto} aria-controls="menu-celular"
         onClick={() => setAberto(value => !value)}>{aberto ? <X size={24} aria-hidden/> : <Menu size={24} aria-hidden/>}<span>Menu</span></button>
     </nav>
-    {aberto && <div className="mobile-sheet" id="menu-celular" role="dialog" aria-modal="true" aria-label="Menu completo">
+    {aberto && <dialog ref={dialog} className="mobile-sheet" id="menu-celular" aria-label="Menu completo"
+      onCancel={event => { event.preventDefault(); setAberto(false); }}>
+      <button className="button secondary" type="button" onClick={() => setAberto(false)}><X size={20} aria-hidden/>Fechar menu</button>
       <SidebarNav profile={profile} onNavigate={() => setAberto(false)}/>
       <div className="mobile-sheet-footer">{rodape}</div>
-    </div>}
+    </dialog>}
   </>;
 }

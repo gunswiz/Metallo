@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, createContext, useContext, useEffect } from "react";
+import { useRef, useId, useState, createContext, useContext, useEffect } from "react";
 import { localEventTime } from "@/03_FUNCOES_E_LOGICA/operacoesObra";
 
 export type OperationField = {
@@ -26,6 +26,7 @@ export function SiteOperationForm({
   submit,
   label = "Registrar",
   children,
+  reviewContext,
 }: {
   command: string;
   title: string;
@@ -34,11 +35,16 @@ export function SiteOperationForm({
   submit: SubmitOperation;
   label?: string;
   children?: React.ReactNode;
+  reviewContext?: Array<{ label: string; value: string }>;
 }) {
   const lock = useRef(false);
+  const reviewId = useId();
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [review, setReview] = useState<{ payload: Record<string, unknown>; time: string; rows: Array<{ label: string; value: string }> } | null>(null);
   const abrir = useContext(FormulariosAbertos);
+  useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
   const box = useRef<HTMLDetailsElement>(null);
   useEffect(() => { if (abrir && box.current) box.current.open = true; }, [abrir]);
   return (
@@ -74,11 +80,18 @@ export function SiteOperationForm({
             delete payload.delivery_batch;
             delete payload.quantity;
           }
+          if (reviewContext && !review) {
+            const rows = fields.map(field => ({ label: field.label, value: field.options?.find(option => option.id === String(data.get(field.name)))?.name ?? (String(data.get(field.name) ?? "").trim() || "Não informado") }));
+            setReview({ payload, time: String(data.get("eventTime")), rows: [...reviewContext, ...rows] });
+            setError("");
+            return;
+          }
           lock.current = true;
           setBusy(true);
           setError("");
           try {
-            await submit(command, payload, String(data.get("eventTime")));
+            await submit(command, review?.payload ?? payload, review?.time ?? String(data.get("eventTime")));
+            setReview(null);
             form.reset();
           } catch (cause) {
             setError(
@@ -90,7 +103,7 @@ export function SiteOperationForm({
           }
         }}
       >
-        <fieldset disabled={busy} className="form-grid full">
+        <fieldset disabled={busy} hidden={Boolean(review)} className="form-grid full">
           {fields.map((field) => (
             <label
               key={field.name}
@@ -152,10 +165,17 @@ export function SiteOperationForm({
           )}
           <div className="form-actions">
             <button className="button primary" type="submit">
-              {busy ? "Salvando…" : label}
+              {busy ? "Salvando…" : reviewContext ? "Revisar movimentação" : label}
             </button>
           </div>
         </fieldset>
+        {review && <section className="operation-review full" aria-labelledby={reviewId}>
+          <h3 id={reviewId} ref={reviewHeading} tabIndex={-1}>Confira antes de confirmar</h3>
+          <dl>{review.rows.map((row, index) => <div key={index}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}<div><dt>Quando aconteceu? (Fortaleza)</dt><dd>{review.time.replace("T", " às ")}</dd></div></dl>
+          <p className="muted">O saldo só muda após a confirmação do serviço. Se estiver sem conexão, acompanhe o lançamento pendente.</p>
+          {error && <p className="alert error" role="alert">{error}</p>}
+          <div className="form-actions"><button type="button" className="button secondary" disabled={busy} onClick={() => setReview(null)}>Corrigir dados</button><button className="button primary" disabled={busy} type="submit">{busy ? "Salvando…" : "Confirmar movimentação"}</button></div>
+        </section>}
       </form>
     </details>
   );

@@ -6,7 +6,7 @@ import { lerAtestados6b } from "@/05_ACESSO_A_DADOS/Arquivos/arquivos-6";
 // Marco 3J: reúne em um só lugar tudo o que os funcionários pediram ou avisaram pelo app
 // (antes ficava espalhado: troca no fim de EPIs › Solicitações, problemas no fim de Entrega de EPI,
 // itens pessoais dentro da ficha de cada funcionário).
-export async function lerPedidosFuncionarios() {
+export async function lerPedidosFuncionarios(incluirAtestados = false) {
   const repo = await getEpiOperations();
   const [exchanges, flow, items, materiais, atestados] = await Promise.all([
     repo.exchangeRequests(),
@@ -14,7 +14,7 @@ export async function lerPedidosFuncionarios() {
     readAdminPersonalItems3g().catch(() => null),
     lerPedidosMaterial3t().catch(() => null),
     // Marco 6B: atestados (só administrador; para os outros a lista não aparece).
-    lerAtestados6b().catch(() => null),
+    incluirAtestados ? lerAtestados6b().catch(() => null) : Promise.resolve(null),
   ]);
   const trocas = exchanges.filter(row => ["SOLICITADA", "EM_ANALISE", "APROVADA"].includes(row.request_status));
   const aprovadas = new Map(flow.approved.map(row => [row.request_id, row]));

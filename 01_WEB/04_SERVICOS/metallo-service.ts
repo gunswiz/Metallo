@@ -29,7 +29,10 @@ export const getMetalloService = cache(async () => {
     listTeams: () => safe(() => repository.listTeams(), "Não foi possível carregar as equipes."),
     listProfessions: () => safe(() => repository.listProfessions(), "Não foi possível carregar as profissões."),
     getTeam: (id: string) => safe(() => repository.getTeam(id), "Equipe não encontrada."),
-    listEmployees: (input: { page: number; pageSize: number; q: string }) => safe(() => repository.listEmployees(input), "Não foi possível carregar os funcionários."),
+    listEmployees: (input: { page: number; pageSize: number; q: string; semEquipe?: boolean }) => safe(async () => {
+      const profile = await requireProfile();
+      return repository.listEmployees({ ...input, semEquipe: profile.role === "admin" && input.semEquipe === true });
+    }, "Não foi possível carregar os funcionários."),
     getEmployee: (id: string) => safe(() => repository.getEmployee(id), "Funcionário não encontrado."),
     listMovements: (input: { page: number; pageSize: number; q: string }) => safe(() => repository.listMovements(input), "Não foi possível carregar as movimentações."),
     consumptionRows: (filter: { from: string; to: string; teamId?: string; itemId?: string }) => safe(() => repository.consumptionRows(filter), "Não foi possível carregar o consumo."),

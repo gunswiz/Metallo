@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, PackageCheck, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, PackageCheck } from "lucide-react";
 import type { ApprovedExchange3d, PreparedKit3d, DeliveryFeedback3d } from "@/05_ACESSO_A_DADOS/Repositorios/epi-operacoes-repository";
 import styles from "./epi-painel-operacional.module.css";
 
@@ -10,7 +10,6 @@ export function EpiPainelOperacional({ fluxo }: { fluxo: Fluxo }) {
   const divergencias = fluxo.feedback.filter(f => f.feedback_status === "DIVERGENCIA" || f.feedback_status === "EM_ANALISE");
   const confirmar = fluxo.feedback.filter(f => f.feedback_status === null || f.feedback_status === "RESOLVIDA");
   return <section className={styles.panel} aria-label="Operação de EPI">
-    <header className={styles.header}><div><span>PROTEÇÃO INDIVIDUAL</span><h2>Da solicitação ao recebimento.</h2><p>Cada etapa mantém seu registro. Aprovar não entrega; preparar não baixa estoque.</p></div><ShieldCheck size={46} aria-hidden/></header>
     <nav className={styles.stages} aria-label="Etapas de entrega"><Link href="/epis/solicitacoes"><span>01 · Analisar</span><strong>Solicitações</strong></Link><a href="#epi-preparar"><span>02 · Preparar</span><strong>{preparar.length} {preparar.length === 1 ? "troca aprovada" : "trocas aprovadas"}</strong></a><Link href="/epis/entrega-em-lote#kits-preparados"><span>03 · Entregar</span><strong>{preparados.length} {preparados.length === 1 ? "kit separado" : "kits separados"}</strong></Link><Link href="/epis/entrega-em-lote#confirmacoes"><span>04 · Confirmar</span><strong>{confirmar.length} aguardando funcionário</strong></Link></nav>
     {divergencias.length > 0 && <div className={styles.attention}><div><strong>{divergencias.length} {divergencias.length === 1 ? "entrega precisa" : "entregas precisam"} de conferência</strong><p>O funcionário informou diferença no recebimento. Confira os itens antes de encerrar.</p></div><Link href="/epis/entrega-em-lote#confirmacoes">Tratar divergências<ArrowUpRight size={16} aria-hidden/></Link></div>}
     <div className={styles.queue} id="epi-preparar"><div className={styles.queueHeading}><h3>Prontas para separar</h3><Link href="/epis/entrega-em-lote">Preparar nova entrega<ArrowUpRight size={16} aria-hidden/></Link></div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EtapasSolicitacao } from "@/02_COMPONENTES_VISUAIS/etapas-solicitacao";
 import { notFound } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { formatDateTime } from "@metallo/core";
@@ -97,6 +98,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
             <div className="list-row-main"><strong>{row.employee_name} · {row.item_name}</strong>
               <span>{estadoTroca[row.request_status] ?? row.request_status} · Motivo: {motivoTroca[row.reason] ?? row.reason} · pedido em {formatDateTime(row.requested_at)}</span>
               {row.note && <span>O funcionário escreveu: {row.note}</span>}
+              <EtapasSolicitacao status={row.request_status}/>
               {row.public_decision && <span>Resposta ao funcionário: {row.public_decision}</span>}</div>
             {row.request_status === "APROVADA" ? (aprovada ?
               <Link className="button primary" href={`/epis/entrega-em-lote?employee=${aprovada.employee_id}`}>Entregar a troca</Link> :

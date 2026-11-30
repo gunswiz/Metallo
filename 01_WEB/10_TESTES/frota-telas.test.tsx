@@ -86,7 +86,7 @@ it("cadastro permite classificar como Saveiro sem ativar modelo e usa Veículos 
   expect(screen.getByRole("option",{name:"Saveiro / veículo leve"})).toBeInTheDocument();
   expect(screen.getByText(/Se houver modelo aprovado e ativado/)).toBeInTheDocument();
   expect(screen.getByRole("button",{name:"Salvar categoria"})).toBeInTheDocument();
-  expect(screen.getAllByRole("link",{name:"Veículos"}).length).toBeGreaterThan(0);
+  expect(screen.getByRole("link",{name:"← Todos os veículos"})).toHaveAttribute("href", "/frota");
 });
 import { concluirPlano10a, salvarCaminhao10a, salvarDocumento10a, salvarPlano10a } from "@/app/actions/frota-10a";
 

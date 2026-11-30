@@ -55,14 +55,15 @@ it("Tab e Shift+Tab permanecem no menu; botão fechar disponível", () => {
 it("menu agrupado usa rotas pessoais, solicitações 3C e segurança 3F existentes", () => {
   render(<ShellHarness/>); fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
   const nav = screen.getByRole("navigation", { name: "Navegação principal" });
-  for (const label of ["Ajuda", "Meu Ponto", "EPI e Itens", "Trabalho", "Solicitações", "Documentos", "Minha Conta"]) expect(within(nav).getByRole("region", { name: label })).toBeInTheDocument();
+  for (const label of ["Ajuda", "EPI e Itens", "Trabalho", "Solicitações", "Minha Conta"]) expect(within(nav).getByRole("region", { name: label })).toBeInTheDocument();
   expect(within(nav).getByRole("link", { name: "Minhas solicitações Solicitações de EPI" })).toHaveAttribute("href", "/colaborador/epis#epi-solicitacoes");
   expect(within(nav).getByRole("link", { name: "Segurança" })).toHaveAttribute("href", "/colaborador/perfil#perfil-seguranca");
-  // 6A/6B: contracheque e atestado agora existem de verdade (menu Documentos).
-  expect(within(nav).getByRole("link", { name: "Meus contracheques" })).toHaveAttribute("href", "/colaborador/contracheques");
-  expect(within(nav).getByRole("link", { name: "Enviar atestado" })).toHaveAttribute("href", "/colaborador/atestado");
+  // Janeiro: as funções adiadas ficam fora da navegação normal.
+  expect(within(nav).queryByRole("link", { name: "Meus contracheques" })).toBeNull();
+  expect(within(nav).queryByRole("link", { name: "Enviar atestado" })).toBeNull();
+  expect(within(nav).queryByRole("region", { name: "Meu Ponto" })).toBeNull();
   expect(nav.textContent).not.toMatch(/Meus documentos|Minha jornada|Assinar ponto|Quiosque|ASO/i);
-  fireEvent.click(within(nav).getByRole("link", { name: "Meus registros" })); expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(within(nav).getByRole("link", { name: "Meus EPIs" })); expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("Sair usa o fluxo recebido sem improvisar troca de conta", () => {
   render(<ShellHarness/>); fireEvent.click(screen.getByRole("button", { name: "Abrir menu" })); fireEvent.click(screen.getByRole("button", { name: "Sair" }));
@@ -98,11 +99,17 @@ it("troca João/Maria ignora leitura tardia e logout desmonta pendências", asyn
   await screen.findByText("Nenhuma pendência no momento."); expect(screen.queryByText("1 item pessoal aguardando confirmação")).toBeNull();
   view.unmount(); expect(screen.queryByRole("region", { name: "Pendências" })).toBeNull();
 });
+it("não consulta comunicados adiados ao carregar as pendências de janeiro", async () => {
+  const communications = vi.fn(async () => { throw new Error("Módulo adiado"); });
+  render(<PendenciasColaborador items={async () => []} communications={communications}/>);
+  expect(await screen.findByText("Nenhuma pendência no momento.")).toBeInTheDocument();
+  expect(communications).not.toHaveBeenCalled();
+});
 it("Home mostra data do servidor, horários brutos e dois atalhos, sem adquirir GPS", async () => {
   const gps = vi.fn(); Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: gps } });
   render(<MeuPontoOnline getToken={getToken} employeeId="joao" name={name} presentation="home"/>);
   await screen.findByRole("heading", { name: "Marcações de hoje" });
-  expect(screen.getByText("quinta-feira, 1 de outubro de 2026")).toBeInTheDocument();
+  expect(screen.getByText("Quinta-feira, 1 de outubro de 2026")).toBeInTheDocument();
   expect(within(await screen.findByRole("list", { name: "Horários registrados hoje" })).getByText("09:00:00")).toBeInTheDocument();
   const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos de ponto" })).getAllByRole("link");
   expect(shortcuts.map(link => link.getAttribute("href"))).toEqual(["/colaborador/registros", "/colaborador/comprovantes"]);

@@ -62,8 +62,12 @@ export const SECAO_ANTIGA: Record<string, string> = {
   stock: "/estoque", orders: "/pedidos-adm", rentals: "/locacoes", people: "/apoio", works: "/obras", alerts: "/dashboard#pendencias",
 };
 
+export const ROTAS_ADIADAS = ["/comunicados", "/ponto-laboratorio", "/contracheques"];
+
 export function ativo(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return (pathname === href || pathname.startsWith(`${href}/`)) &&
+    !GRUPOS_MENU.flatMap(g => g.itens).some(item => item.href.length > href.length &&
+      (pathname === item.href || pathname.startsWith(`${item.href}/`)));
 }
 
 // Marco 3K: "Lançar" — o que se faz no dia a dia, cada um numa tela curta.

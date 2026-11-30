@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Clock3, MapPin, CheckCircle2, CloudOff, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { acquireEventLocation, type LocationInput } from "@/03_FUNCOES_E_LOGICA/Ponto/geolocalizacao-evento";
-import { referenceTime, pointDate, pointTime } from "@/03_FUNCOES_E_LOGICA/Ponto/relogio-referencia";
+import { referenceTime, pointDate, pointTime, pointLongDate } from "@/03_FUNCOES_E_LOGICA/Ponto/relogio-referencia";
 import { iniciarMarcacao } from "@/03_FUNCOES_E_LOGICA/Ponto/marcacao-em-andamento";
 import { anotarRecusa, ehFalhaDeConexao, gravarSincronia, guardarNaFila, horaParaMarcar, lerFila, lerRecusadas, lerSincronia, limparRecusadas,
   RECUSA_DEFINITIVA, textoRecusa, tirarDaFila, type ItemFila, type Recusada, type Sincronia } from "@/03_FUNCOES_E_LOGICA/Ponto/fila-offline-4k";
@@ -150,7 +150,7 @@ export function MeuPontoOnline({ getToken, employeeId, name, presentation = "ful
   const origemRelogio = semConexao ? (lerSincronia() ? "hora do celular corrigida pela última conferência" : "hora do celular (ainda não conferida)") : "horário do servidor";
   return <div className={styles.pointOnline}>
     {presentation === "full" && <strong className={styles.pointWarning}>SIMULAÇÃO SEM VALOR OFICIAL</strong>}
-    <div className={presentation === "home" ? styles.homePointClock : styles.pointHero}><Clock3 size={presentation === "home" ? 20 : 28} aria-hidden/>{presentation === "full" ? <p>Olá, {name.trim().split(/\s+/)[0]}.</p> : <p>{clock ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeZone: "America/Fortaleza" }).format(clock) : "Aguardando a data do servidor…"}</p>}<span>{semConexao ? "Hora para o ponto (sem internet)" : "Hora de referência do servidor"}</span><strong className={styles.pointClock}>{clock ? pointTime(clock) : "--:--:--"}</strong><small>Fortaleza · UTC−03:00 · {origemRelogio}</small></div>
+    <div className={presentation === "home" ? styles.homePointClock : styles.pointHero}><Clock3 size={presentation === "home" ? 20 : 28} aria-hidden/>{presentation === "full" ? <p>Olá, {name.trim().split(/\s+/)[0]}.</p> : <p>{pointLongDate(clock)}</p>}<span>{semConexao ? "Hora para o ponto (sem internet)" : "Hora de referência do servidor"}</span><strong className={styles.pointClock}>{clock ? pointTime(clock) : "--:--:--"}</strong><small>Fortaleza · UTC−03:00 · {origemRelogio}</small></div>
     {!semConexao && hora?.verified && hora.checked_at && <p className={styles.pointOfficial}><ShieldCheck size={16} aria-hidden/> Hora conferida com a hora oficial do Brasil às {horaCurta(hora.checked_at)}{hora.difference_ms !== null ? ` (diferença de ${Math.abs(hora.difference_ms) < 1000 ? "menos de 1 segundo" : `${Math.round(Math.abs(hora.difference_ms) / 1000)} s`})` : ""}.</p>}
     {semConexao && <p className={styles.pointOffline} role="status"><CloudOff size={18} aria-hidden/> Sem internet agora. Pode bater o ponto normalmente: ele fica guardado neste celular e é enviado sozinho quando a internet voltar.</p>}
     {presentation === "home" && <><p className={styles.homePointLabel}>MEU PONTO</p>{clock && !semConexao ? <MeusRegistros key={pointDate(clock)} getToken={getToken} revision={recordsRevision} presentation="today"/> : !semConexao ? <p className={styles.signatureNote}>Marcações de hoje disponíveis após confirmar a hora do servidor.</p> : null}</>}

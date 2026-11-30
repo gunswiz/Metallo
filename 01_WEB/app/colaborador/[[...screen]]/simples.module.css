@@ -71,3 +71,12 @@
 :global([data-metallo-redesign="teste"]) .moreToggle{font-size:16px;font-weight:600;min-height:52px}
 :global([data-metallo-redesign="teste"]) .bigSoft{font-size:16px;font-weight:600}
 @media(max-width:600px){:global([data-metallo-redesign="teste"]) .block{padding:18px}}
+
+/* As mesmas cores semânticas da Gestão, com controles maiores para uso em campo. */
+.bigGo,.done button { color:var(--on-accent); background:var(--accent); }
+.bigSoft,.big,.rowButton { color:var(--text); background:var(--panel-2); border-color:var(--line); }
+.big[aria-pressed=true] { color:var(--accent); background:var(--accent-soft); border-color:var(--accent); }
+.fail { color:var(--red); } .ok { color:var(--green); }
+.field :is(input,select,textarea) { background:var(--panel); color:var(--text); border-color:var(--line); }
+.rows .row { border-color:var(--line); }
+.rows summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--accent); }

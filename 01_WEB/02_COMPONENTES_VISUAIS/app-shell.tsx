@@ -1,4 +1,4 @@
-import { Bell, LogOut, Search } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import Link from "next/link";
 import { roleLabels } from "@metallo/core";
 import type { SessionProfile } from "@metallo/types";
@@ -7,7 +7,8 @@ import { Brand } from "@/02_COMPONENTES_VISUAIS/brand";
 import { SidebarNav } from "@/02_COMPONENTES_VISUAIS/sidebar-nav";
 import { RealtimeRefresh } from "@/02_COMPONENTES_VISUAIS/realtime-refresh";
 import { version } from "@/package.json";
-import { ModuleTheme, ModuleBreadcrumb } from "./module-theme";
+import { ModuleTheme, ModuleBreadcrumb, ThemeToggle } from "./module-theme";
+import { BuscaNavegacao } from "./busca-navegacao";
 import { redesignTesteLiberado } from "@/09_CONFIGURACOES/ambiente-teste-online";
 import { NavegacaoCelular } from "./navegacao-celular";
 import { RotulosTabelas } from "./rotulos-tabelas";
@@ -22,6 +23,7 @@ export function AppShell({ profile, children }: { profile: SessionProfile; child
 
   return (
     <div className="app-frame">
+      <a className="skip-content" href="#conteudo-principal">Pular para o conteúdo</a>
       <aside className="sidebar">
         <Brand />
         <SidebarNav profile={profile} />
@@ -42,10 +44,10 @@ export function AppShell({ profile, children }: { profile: SessionProfile; child
       <div className="app-main">
         <header className="topbar">
           <span className="topbar-brand"><Brand compact /></span>
-          {redesign ? <><ModuleBreadcrumb/><span className="redesign-environment">Ambiente de teste</span></> : <div className="topbar-search">
-            <Search size={17} aria-hidden />
-            <span>Pesquise dentro de cada módulo</span>
-          </div>}
+          <ModuleBreadcrumb/>
+          <BuscaNavegacao profile={profile}/>
+          {redesign && <span className="redesign-environment">Ambiente de teste</span>}
+          <ThemeToggle/>
           {profile.role === 'admin' && <Link className="icon-button" href="/dashboard#pendencias" aria-label="Alertas da ADM" title="Alertas da ADM">
             <Bell size={19} />
           </Link>}
